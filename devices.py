@@ -1,4 +1,6 @@
 from datetime import datetime
+from tinydb import Query
+from database import get_db
 from users import User
 
 
@@ -48,6 +50,84 @@ class Device:
             for user in users
         ):
             raise ValueError("Nutzer existiert nicht.")
+
+    def to_dict(self):
+        return {
+            "id": self.id,
+            "name": self.name,
+            "responsible_person": self.responsible_person.id,
+            "creation_date": self.__creation_date.isoformat(),
+            "last_update": self.__last_update.isoformat(),
+            "end_of_life": self.end_of_life.isoformat()
+        }
+
+    def store_data(self):
+        self.validate()
+
+        with get_db() as db:
+            table = db.table("devices")
+            device_query = Query()
+
+            if table.contains(device_query.id == self.id):
+                raise ValueError("Gerät existiert bereits.")
+
+            self.__creation_date = datetime.now()
+            self.__last_update = self.__creation_date
+
+            table.insert(self.to_dict())
+
+    def update_data(self):
+        self.validate()
+
+        with get_db() as db:
+            table = db.table("devices")
+            device_query = Query()
+
+            existing = table.get(device_query.id == self.id)
+
+            if existing is None:
+                raise ValueError("Gerät existiert nicht.")
+
+            self.__creation_date = datetime.fromisoformat(
+                existing["creation_date"]
+            )
+            self.__last_update = datetime.now()
+
+            table.update(
+                self.to_dict(),
+                device_query.id == self.id
+            )
+
+    @classmethod
+    def find_all(cls):
+        users = {user.id: user for user in User.find_all()}
+        devices = []
+
+        with get_db() as db:
+            for data in db.table("devices").all():
+                user = users.get(data["responsible_person"])
+
+                if user is None:
+                    raise ValueError(
+                        "Geräteverantwortlicher existiert nicht."
+                    )
+
+                devices.append(cls(
+                    id=data["id"],
+                    name=data["name"],
+                    responsible_person=user,
+                    end_of_life=datetime.fromisoformat(
+                        data["end_of_life"]
+                    ),
+                    creation_date=datetime.fromisoformat(
+                        data["creation_date"]
+                    ),
+                    last_update=datetime.fromisoformat(
+                        data["last_update"]
+                    )
+                ))
+
+        return devices
 
     def __str__(self):
         return f"{self.id} - {self.name}"
