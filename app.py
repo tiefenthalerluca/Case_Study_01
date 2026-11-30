@@ -13,8 +13,8 @@ st.header("Geräteübersicht")
 geraete = [
     {"ID": 1, "Name": "Bohrmaschine", "Status": "Verfügbar"},
     {"ID": 2, "Name": "Akkuschrauber", "Status": "Ausgeliehen"},
-    {"ID": 3, "Name": "Multimeter", "Status": "Verfügbar"}
-    {"ID": 4, "Name": "Lutscher", "Status": "Verfügbar"}
+    {"ID": 3, "Name": "Multimeter", "Status": "Verfügbar"},
+    {"ID": 4, "Name": "Shraubenzieher", "Status": "Verfügbar"}
 
 ]
 
