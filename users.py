@@ -27,6 +27,20 @@ class User:
                 "name": self.name
             })
 
+    def delete(self):
+        with get_db() as db:
+            device_query = Query()
+
+            if db.table("devices").contains(
+                device_query.managed_by_user_id == self.id
+            ):
+                raise ValueError(
+                    "Nutzer ist noch für ein Gerät verantwortlich."
+                )
+
+            table = db.table("users")
+            table.remove(Query().id == self.id)
+
     @classmethod
     def find_all(cls):
         with get_db() as db:
@@ -35,5 +49,23 @@ class User:
                 for data in db.table("users").all()
             ]
 
+    @classmethod
+    def find_by_attribute(cls, by_attribute, attribute_value):
+        if by_attribute == "id":
+            attribute_value = attribute_value.strip().lower()
+
+        with get_db() as db:
+            result = db.table("users").get(
+                Query()[by_attribute] == attribute_value
+            )
+
+        if result is None:
+            return None
+
+        return cls(result["id"], result["name"])
+
     def __str__(self):
         return f"{self.name} ({self.id})"
+
+    def __repr__(self):
+        return self.__str__()
