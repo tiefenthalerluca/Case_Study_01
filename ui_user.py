@@ -27,7 +27,17 @@ def show_users():
     # Vorhandene Nutzer anzeigen
     st.subheader("Nutzerübersicht")
 
+    # Nutzer suchen
+    search = st.text_input("Nutzer suchen")
+
     users = User.find_all()
+
+    if search:
+        users = [
+            user for user in users
+            if search in user.name or search in user.id
+        ]
+
     user_data = []
 
     for user in users:
