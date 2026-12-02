@@ -28,14 +28,15 @@ def show_users():
     st.subheader("Nutzerübersicht")
 
     # Nutzer suchen
-    search = st.text_input("Nutzer suchen")
+    search = st.text_input("Nutzer suchen").strip().lower()
 
     users = User.find_all()
 
     if search:
         users = [
             user for user in users
-            if search in user.name or search in user.id
+            if search in user.name.lower()
+            or search in user.id.lower()
         ]
 
     user_data = []
@@ -48,6 +49,8 @@ def show_users():
 
     if users:
         st.table(user_data)
+    elif search:
+        st.info("Keine passenden Nutzer gefunden.")
     else:
         st.info("Es sind noch keine Nutzer vorhanden.")
 
